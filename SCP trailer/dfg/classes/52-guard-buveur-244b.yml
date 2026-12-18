@@ -1,0 +1,66 @@
+id: 52
+name: "Guard Buveur de Pisse"
+override_role_name: true
+nickname: ""
+custom_info: ""
+badge_name: ""
+badge_color: ""
+role: FacilityGuard
+role_appearance: FacilityGuard
+is_friend_of: []
+health:
+  amount: 100
+  maximum: 100
+ahp:
+  amount: 0
+  limit: 75
+  decay: 1.2
+  efficacy: 0.7
+  sustain: 0
+  persistant: false
+hume_shield:
+  amount: 0
+  maximum: 0
+  regeneration_amount: 2
+  regeneration_delay: 7.5
+  regeneration_speed: 0
+effects: []
+stamina:
+  regen_multiplier: 1
+  usage_multiplier: 1
+  infinite: false
+max_scp330_candies: 2
+can_escape: true
+role_after_escape: {}
+scale:
+  x: 1
+  y: 1
+  z: 1
+spawn_broadcast: ""
+spawn_broadcast_duration: 0
+spawn_hint: "<color=#FAFF86><b>Guard Buveur de Pisse</b></color>\nTon vase contient SCP-244-B"
+spawn_hint_duration: 8
+custom_inventory_limits:
+  Firearm: 8
+inventory:
+- GunCom45
+- GunCOM15
+- Flashlight
+- Coin
+- KeycardGuard
+- Painkillers
+- SCP244b
+custom_items_inventory: []
+ammo:
+  Ammo9x19: 60
+damage_multiplier: 1
+spawn_settings:
+  can_replace_roles:
+  - FacilityGuard
+  max_players: 100
+  min_players: 1
+  spawn_chance: 10
+  spawn_delay: 0
+  spawn: KeepRoleSpawn
+custom_flags: []
+ignore_spawn_system: false
