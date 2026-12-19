@@ -39,7 +39,7 @@ ROLE_TAG = {"ClassD": "CLASSE-D", "Scientist": "SCIENTIFIQUE", "Guard": "GARDE",
             "NTF": "NINE-TAILED FOX", "Chaos": "INSURRECTION DU CHAOS"}
 
 ITEM = {  # clé yml -> (fichier icône ou None si dessiné, libellé)
-    "GunFSP9": (None, "FSP-9"), "Medkit": ("MedkitIcon.png", "Medkit"),
+    "GunFSP9": ("FSP9Icon.png", "FSP-9"), "Medkit": ("MedkitIcon.png", "Medkit"),
     "ArmorCombat": ("CombatArmorIcon.png", "Armure de combat"),
     "ArmorHeavy": ("HeavyArmorIcon.png", "Armure lourde"),
     "Radio": ("RadioIcon.png", "Radio"),
@@ -54,20 +54,12 @@ ITEM = {  # clé yml -> (fichier icône ou None si dessiné, libellé)
     "SCP018": ("SCP018Icon.webp", "SCP-018"), "SCP1576": ("SCP1576Icon.png", "SCP-1576"),
     "SCP244b": ("SCP244AIcon.png", "SCP-244-B"),
     "Flashlight": ("FlashlightIcon.png", "Lampe torche"), "Coin": ("CoinIcon.png", "Pièce"),
-    "Adrenaline": (None, "Adrénaline"), "Painkillers": (None, "Antidouleurs"),
-    "KeycardJanitor": (None, "Carte Concierge"), "KeycardScientist": (None, "Carte Scientifique"),
-    "KeycardResearchCoordinator": (None, "Carte Coord. Recherche"), "KeycardO5": (None, "Carte O5"),
-    "KeycardGuard": (None, "Carte Garde"), "KeycardMTFPrivate": (None, "Carte Soldat NTF"),
-    "KeycardMTFOperative": (None, "Carte Opérateur NTF"),
-    "KeycardChaosInsurgency": (None, "Carte Chaos"),
-}
-KEYCARD = {  # couleur, texte
-    "KeycardJanitor": ((150, 150, 150), "JANITOR"), "KeycardScientist": ((232, 197, 71), "SCIENTIST"),
-    "KeycardResearchCoordinator": ((232, 140, 40), "RESEARCH\nCOORD."),
-    "KeycardO5": ((25, 25, 28), "O5"), "KeycardGuard": ((80, 96, 112), "GUARD"),
-    "KeycardMTFPrivate": ((110, 190, 230), "MTF\nPRIVATE"),
-    "KeycardMTFOperative": ((40, 110, 200), "MTF\nOPERATIVE"),
-    "KeycardChaosInsurgency": ((40, 110, 50), "CHAOS"),
+    "Adrenaline": ("AdrenalineIcon.png", "Adrénaline"), "Painkillers": ("PainkillersIcon.png", "Antidouleurs"),
+    "KeycardJanitor": ("KeycardJanitorIcon.webp", "Carte Concierge"), "KeycardScientist": ("KeycardScientistIcon.webp", "Carte Scientifique"),
+    "KeycardResearchCoordinator": ("KeycardZoneManagerIcon.webp", "Carte Coord. Recherche"), "KeycardO5": ("KeycardO5Icon.webp", "Carte O5"),
+    "KeycardGuard": ("KeycardGuardIcon.webp", "Carte Garde"), "KeycardMTFPrivate": ("KeycardMTFPrivateIcon.webp", "Carte Soldat NTF"),
+    "KeycardMTFOperative": ("KeycardMTFOperativeIcon.png", "Carte Sergent NTF"),
+    "KeycardChaosInsurgency": ("ChaosAccessDeviceIcon.webp", "Accès Chaos"),
 }
 MODEL = {
     ("Scientist", None): "600px-ScientistNoArmor.png", ("Scientist", "heavy"): "600px-ScientistHeavyArmor.png",
@@ -210,106 +202,10 @@ def _safe_paste(base, layer, cx, cy):
     base.alpha_composite(tmp)
 
 
-# ---------------------------------------------------------------- dessins d'icônes manquantes
-def draw_keycard(key, S=512):
-    col, label = KEYCARD[key]
-    big = Image.new("RGBA", (S * 2, S * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(big)
-    cw, ch = int(S * 1.55), int(S * 0.98)
-    x0, y0 = (S * 2 - cw) // 2, (S * 2 - ch) // 2
-    d.rounded_rectangle((x0, y0, x0 + cw, y0 + ch), radius=60, fill=col + (255,),
-                        outline=(20, 20, 20, 255), width=10)
-    # bande et puce
-    stripe = (235, 235, 235) if key != "KeycardO5" else (200, 170, 60)
-    d.rectangle((x0 + 10, y0 + 120, x0 + cw - 10, y0 + 210), fill=stripe + (255,))
-    d.rounded_rectangle((x0 + 90, y0 + 330, x0 + 300, y0 + 500), radius=24, fill=(210, 180, 70, 255),
-                        outline=(120, 95, 30, 255), width=8)
-    for k in range(1, 3):
-        d.line((x0 + 90, y0 + 330 + k * 57, x0 + 300, y0 + 330 + k * 57), fill=(120, 95, 30, 255), width=6)
-    txtc = (255, 255, 255) if sum(col) < 450 or key == "KeycardO5" else (25, 25, 25)
-    if key == "KeycardO5":
-        txtc = (220, 185, 70)
-    f = font("BebasNeue-Regular.ttf", 210 if "\n" not in label else 150)
-    d.multiline_text((x0 + cw - 70, y0 + ch / 2 + 120), label, font=f, fill=txtc + (255,), anchor="rm",
-                     align="right", spacing=0)
-    f2 = font("Oswald.ttf", 64, 600)
-    d.text((x0 + 90, y0 + 165), "SCP FOUNDATION" if "Chaos" not in key else "CHAOS INSURGENCY",
-           font=f2, fill=(30, 30, 30, 255), anchor="lm")
-    # léger reflet
-    hl = Image.new("L", big.size, 0)
-    ImageDraw.Draw(hl).polygon([(x0, y0), (x0 + cw * 0.55, y0), (x0 + cw * 0.25, y0 + ch), (x0, y0 + ch)],
-                               fill=40)
-    white = Image.new("RGBA", big.size, (255, 255, 255, 0))
-    white.putalpha(Image.composite(hl, Image.new("L", big.size, 0), big.getchannel("A")))
-    big = Image.alpha_composite(big, white)
-    big = big.rotate(14, resample=Image.BICUBIC)
-    return big.resize((S, S), Image.LANCZOS)
-
-
-def draw_painkillers(S=512):
-    im = Image.new("RGBA", (S * 2, S * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((330, 330, 700, 880), radius=60, fill=(235, 130, 40, 235), outline=(120, 60, 10, 255),
-                        width=10)
-    d.rounded_rectangle((310, 220, 720, 340), radius=30, fill=(245, 245, 245, 255), outline=(150, 150, 150, 255),
-                        width=8)
-    for y in range(240, 330, 22):
-        d.line((320, y, 710, y), fill=(190, 190, 190, 255), width=5)
-    d.rectangle((345, 470, 685, 720), fill=(250, 250, 250, 255))
-    f = font("BebasNeue-Regular.ttf", 92)
-    d.text((515, 560), "PAIN", font=f, fill=(200, 40, 40, 255), anchor="mm")
-    d.text((515, 650), "KILLERS", font=f, fill=(40, 40, 40, 255), anchor="mm")
-    for (x, y) in [(770, 820), (840, 860), (780, 900)]:
-        d.ellipse((x - 40, y - 22, x + 40, y + 22), fill=(245, 245, 245, 255), outline=(160, 160, 160, 255), width=5)
-    return im.rotate(-8, resample=Image.BICUBIC).resize((S, S), Image.LANCZOS)
-
-
-def draw_adrenaline(S=512):
-    im = Image.new("RGBA", (S * 2, S * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((180, 440, 820, 580), radius=60, fill=(240, 200, 40, 255), outline=(120, 90, 10, 255),
-                        width=10)
-    d.rounded_rectangle((120, 460, 220, 560), radius=30, fill=(40, 120, 220, 255), outline=(20, 50, 100, 255),
-                        width=8)
-    d.rounded_rectangle((820, 470, 900, 550), radius=20, fill=(230, 60, 60, 255), outline=(110, 20, 20, 255),
-                        width=8)
-    d.rectangle((330, 470, 680, 550), fill=(250, 250, 250, 255))
-    f = font("BebasNeue-Regular.ttf", 80)
-    d.text((505, 512), "ADRENALINE", font=f, fill=(30, 30, 30, 255), anchor="mm")
-    return im.rotate(32, resample=Image.BICUBIC).resize((S, S), Image.LANCZOS)
-
-
-def draw_fsp9(S=512):
-    im = Image.new("RGBA", (S * 2, S * 2), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    body = (125, 128, 135, 255)
-    edge = (30, 30, 34, 255)
-    d.polygon([(170, 430), (760, 430), (800, 460), (800, 540), (520, 540), (500, 600), (430, 600), (420, 540),
-               (170, 540)], fill=body, outline=edge)
-    d.rectangle((800, 470, 930, 505), fill=body, outline=edge)              # canon
-    d.polygon([(520, 540), (600, 540), (585, 760), (520, 760)], fill=body, outline=edge)  # chargeur
-    d.polygon([(400, 540), (470, 540), (450, 700), (370, 690)], fill=body, outline=edge)  # poignée
-    d.polygon([(170, 440), (60, 470), (60, 560), (90, 560), (110, 520), (170, 520)], fill=body, outline=edge)  # crosse
-    d.rectangle((300, 395, 560, 430), fill=(90, 92, 98, 255), outline=edge)  # rail
-    d.rounded_rectangle((340, 350, 520, 400), radius=12, fill=(70, 72, 78, 255), outline=edge)  # viseur
-    for x in range(620, 780, 30):
-        d.line((x, 445, x, 525), fill=(70, 72, 78, 255), width=8)
-    return im.rotate(10, resample=Image.BICUBIC).resize((S, S), Image.LANCZOS)
-
-
 @functools.lru_cache(None)
 def item_icon(key):
     fn, _ = ITEM[key]
-    if fn:
-        im = Image.open(os.path.join(ASSETS, fn)).convert("RGBA")
-    elif key.startswith("Keycard"):
-        im = draw_keycard(key)
-    elif key == "Painkillers":
-        im = draw_painkillers()
-    elif key == "Adrenaline":
-        im = draw_adrenaline()
-    else:
-        im = draw_fsp9()
+    im = Image.open(os.path.join(ASSETS, fn)).convert("RGBA")
     bb = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     if bb:
         im = im.crop(bb)
