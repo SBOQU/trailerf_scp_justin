@@ -545,7 +545,7 @@ def scene_lineup(tl):
 def scene_outro(tl, dur):
     img = blurred_bg("20261217202655_1.jpg", dark=0.55).convert("RGBA")
     text_anim(img, big_text("TRÈS PROCHAINEMENT...", 150), W / 2, H / 2, tl, 0.1, 2 * BAR - 0.6, 0.7, 0.55)
-    text_anim(img, big_text("RENDEZ-VOUS DÈS DEMAIN SOIR...", 140), W / 2, H / 2, tl, 2 * BAR, dur - 1.6, 0.7,
+    text_anim(img, big_text("SCP : GAY-ZOO", 200), W / 2, H / 2, tl, 2 * BAR, dur - 1.6, 0.7,
               1.2)
     flash = 0.5 * math.exp(-tl / 0.12)
     fade = clamp01(tl / 0.6) * clamp01((dur - tl) / 1.0)
